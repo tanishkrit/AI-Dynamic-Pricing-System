@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreshKart — Analytics Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: .85rem;
+        }
+        .stat-card .stat-icon {
+            width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .stat-card .stat-icon.green { background: var(--primary-light); color: var(--primary); }
+        .stat-card .stat-icon.blue { background: #ebf5ff; color: #2563eb; }
+        .stat-card .stat-icon.amber { background: #fef3c7; color: #d97706; }
+        .stat-card .stat-icon.red { background: #fef2f2; color: var(--discount); }
+        .stat-card .stat-info h3 {
+            font-size: .7rem; text-transform: uppercase;
+            color: var(--text-muted); letter-spacing: .4px; margin-bottom: .15rem;
+        }
+        .stat-card .stat-info .value {
+            font-size: 1.3rem; font-weight: 800; color: var(--text);
+        }
+        .chart-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .chart-card h3 {
+            font-size: .9rem; font-weight: 700;
+            margin-bottom: .85rem;
+            display: flex; align-items: center; gap: .5rem;
+        }
+        .chart-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 900px) { .chart-row { grid-template-columns: 1fr; } }
+
+        .product-table {
+            width: 100%; border-collapse: collapse; font-size: .82rem;
+        }
+        .product-table th {
+            text-align: left; padding: .55rem .7rem;
+            border-bottom: 2px solid var(--border);
+            font-weight: 700; color: var(--text-muted);
+            font-size: .7rem; text-transform: uppercase; letter-spacing: .3px;
+        }
+        .product-table td {
+            padding: .5rem .7rem;
+            border-bottom: 1px solid #f5f5f5;
+            vertical-align: middle;
+        }
+        .product-table tr:hover td { background: #fafbfc; }
+        .product-table .prod-img {
+            width: 32px; height: 32px; border-radius: 6px;
+            object-fit: cover; vertical-align: middle;
+        }
+        .price-up { color: var(--discount); font-weight: 600; }
+        .price-down { color: var(--primary); font-weight: 600; }
+        .price-same { color: var(--text-muted); }
+        .cat-badge {
+            display: inline-block; padding: .1rem .45rem;
+            border-radius: 4px; font-size: .65rem; font-weight: 600;
+        }
+        .cat-badge.veg { background: var(--primary-light); color: var(--primary); }
+        .cat-badge.fruit { background: #fef3c7; color: #92400e; }
+
+        .prod-select {
+            padding: .3rem .6rem; border: 1px solid var(--border);
+            border-radius: var(--radius-sm); font-size: .8rem;
+            margin-left: .5rem; font-family: inherit;
+        }
+        .refresh-btn {
+            background: var(--primary); color: #fff; border: none;
+            padding: .35rem .85rem; border-radius: var(--radius-sm);
+            cursor: pointer; font-size: .78rem; font-weight: 600;
+            font-family: inherit;
+        }
+        .refresh-btn:hover { background: var(--primary-dark); }
+        .training-section {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+        }
+        .training-section h3 { margin-bottom: .85rem; font-size: .9rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand"><div class="brand-icon">F</div> FreshKart</div>
+    <div class="nav-links">
+        <a href="/">Shop</a>
+        <a href="/dashboard" class="active">Analytics</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 class="section-title">RL Pricing Analytics</h2>
+    <p class="section-subtitle">Real-time performance metrics for the DQN dynamic pricing agent</p>
+
+    <!-- Summary Stats -->
+    <div class="dashboard-grid" id="summary-stats">
+        <div class="stat-card">
+            <div class="stat-icon green">&#x20B9;</div>
+            <div class="stat-info"><h3>Total Revenue</h3><div class="value" id="stat-revenue">₹0</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">&#x1F4E6;</div>
+            <div class="stat-info"><h3>Total Demand</h3><div class="value" id="stat-demand">0</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon amber">&#x1F4CA;</div>
+            <div class="stat-info"><h3>Products</h3><div class="value" id="stat-products">0</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red">&#x1F916;</div>
+            <div class="stat-info"><h3>Agent Status</h3><div class="value" id="stat-model" style="font-size:.88rem;">Checking…</div></div>
+        </div>
+    </div>
+
+    <!-- Live Price Table -->
+    <div class="chart-card">
+        <h3>Live Product Prices & Inventory
+            <button class="refresh-btn" onclick="loadDashboard()" style="margin-left:auto;">Refresh</button>
+        </h3>
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Base</th>
+                    <th>RL Price</th>
+                    <th>Change</th>
+                    <th>Stock</th>
+                    <th>Revenue</th>
+                    <th>Demand</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <tr><td colspan="9" style="text-align:center;color:#999;">Loading…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="chart-row">
+        <div class="chart-card">
+            <h3>Price Trends
+                <select class="prod-select" id="price-select" onchange="updatePriceChart()"></select>
+            </h3>
+            <canvas id="priceChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Demand vs Revenue
+                <select class="prod-select" id="demand-select" onchange="updateDemandChart()"></select>
+            </h3>
+            <canvas id="demandChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="chart-row">
+        <div class="chart-card">
+            <h3>Revenue Comparison (All Products)</h3>
+            <canvas id="revenueBarChart" height="280"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Current Price vs Base Price</h3>
+            <canvas id="priceCompareChart" height="280"></canvas>
+        </div>
+    </div>
+
+    <!-- Training -->
+    <div class="training-section">
+        <h3>Training History — Reward Over Episodes
+            <select class="prod-select" id="training-select" onchange="updateTrainingChart()"></select>
+        </h3>
+        <canvas id="trainingChart" height="200"></canvas>
+        <p id="training-note" style="font-size:.75rem;color:#999;margin-top:.5rem;"></p>
+    </div>
+</div>
+
+<script>
+let priceChart, demandChart, revenueBarChart, priceCompareChart, trainingChart;
+let analyticsData = {};
+let trainingData = {};
+
+const COLORS = [
+    '#0c831f','#f7941d','#e23744','#2563eb','#7c3aed',
+    '#db2777','#0891b2','#65a30d','#ea580c','#4f46e5',
+    '#0d9488','#be123c','#ca8a04','#6d28d9','#059669',
+    '#dc2626','#0369a1','#c026d3','#d97706','#4338ca',
+    '#15803d','#9333ea','#0284c7','#b91c1c','#7c2d12',
+    '#6366f1','#047857'
+];
+
+document.addEventListener("DOMContentLoaded", loadDashboard);
+
+async function loadDashboard() {
+    await Promise.all([loadAnalytics(), loadTrainingHistory()]);
+}
+
+async function loadAnalytics() {
+    const res = await fetch("/api/analytics");
+    analyticsData = await res.json();
+    renderSummary();
+    renderTable();
+    populateSelects();
+    renderRevenueBar();
+    renderPriceCompare();
+    updatePriceChart();
+    updateDemandChart();
+}
+
+function renderSummary() {
+    let totalRev = 0, totalDem = 0, count = 0;
+    for (const [k, v] of Object.entries(analyticsData)) {
+        totalRev += v.total_revenue;
+        totalDem += v.total_demand;
+        count++;
+    }
+    document.getElementById("stat-revenue").textContent = `₹${totalRev.toFixed(0)}`;
+    document.getElementById("stat-demand").textContent = totalDem;
+    document.getElementById("stat-products").textContent = count;
+    fetch("/api/train/status").then(r => r.json()).then(s => {
+        document.getElementById("stat-model").textContent = s.in_progress ? "Training…" : "Ready";
+    });
+}
+
+function renderTable() {
+    const tbody = document.getElementById("table-body");
+    tbody.innerHTML = Object.entries(analyticsData).map(([id, v]) => {
+        const diff = v.current_price - v.base_price;
+        const pct = ((diff / v.base_price) * 100).toFixed(1);
+        const cls = diff > 0.5 ? "price-up" : diff < -0.5 ? "price-down" : "price-same";
+        const arrow = diff > 0.5 ? "&#x25B2;" : diff < -0.5 ? "&#x25BC;" : "–";
+        const catCls = v.category === "fruit" ? "fruit" : "veg";
+        const catLabel = v.category === "fruit" ? "Fruit" : "Veg";
+        return `<tr>
+            <td>${v.image ? `<img class="prod-img" src="${v.image}" alt="${v.name}" onerror="this.style.display='none'" />` : ""}</td>
+            <td><strong>${v.name}</strong></td>
+            <td><span class="cat-badge ${catCls}">${catLabel}</span></td>
+            <td>₹${v.base_price.toFixed(0)}</td>
+            <td><strong>₹${v.current_price.toFixed(0)}</strong></td>
+            <td class="${cls}">${arrow} ${Math.abs(pct)}%</td>
+            <td>${v.current_stock}</td>
+            <td>₹${v.total_revenue.toFixed(0)}</td>
+            <td>${v.total_demand}</td>
+        </tr>`;
+    }).join("");
+}
+
+function populateSelects() {
+    const items = Object.keys(analyticsData);
+    ["price-select", "demand-select", "training-select"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = items.map(v =>
+            `<option value="${v}">${analyticsData[v].name}</option>`
+        ).join("");
+    });
+}
+
+function updatePriceChart() {
+    const sel = document.getElementById("price-select");
+    const key = sel ? sel.value : Object.keys(analyticsData)[0];
+    const d = analyticsData[key];
+    if (!d) return;
+    const labels = d.price_history.map((_, i) => i);
+    const baseArr = d.price_history.map(() => d.base_price);
+    if (priceChart) priceChart.destroy();
+    priceChart = new Chart(document.getElementById("priceChart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                { label: "RL Price", data: d.price_history, borderColor: "#0c831f", backgroundColor: "rgba(12,131,31,.08)", fill: true, tension: .3, pointRadius: 1 },
+                { label: "Base Price", data: baseArr, borderColor: "#ccc", borderDash: [5,5], pointRadius: 0 },
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } }, scales: { y: { title: { display: true, text: "Price (₹)" } } } }
+    });
+}
+
+function updateDemandChart() {
+    const sel = document.getElementById("demand-select");
+    const key = sel ? sel.value : Object.keys(analyticsData)[0];
+    const d = analyticsData[key];
+    if (!d) return;
+    const labels = d.demand_history.map((_, i) => i);
+    if (demandChart) demandChart.destroy();
+    demandChart = new Chart(document.getElementById("demandChart"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [
+                { label: "Demand", data: d.demand_history, backgroundColor: "rgba(37,99,235,.4)", yAxisID: "y" },
+                { label: "Revenue (₹)", data: d.revenue_history, type: "line", borderColor: "#f7941d", pointRadius: 1, yAxisID: "y1" },
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } },
+            scales: {
+                y: { position: "left", title: { display: true, text: "Units" } },
+                y1: { position: "right", title: { display: true, text: "₹" }, grid: { drawOnChartArea: false } },
+            }
+        }
+    });
+}
+
+function renderRevenueBar() {
+    const names = [], revenues = [], colors = [];
+    let i = 0;
+    for (const [id, v] of Object.entries(analyticsData)) {
+        names.push(v.name);
+        revenues.push(v.total_revenue);
+        colors.push(COLORS[i % COLORS.length]);
+        i++;
+    }
+    if (revenueBarChart) revenueBarChart.destroy();
+    revenueBarChart = new Chart(document.getElementById("revenueBarChart"), {
+        type: "bar",
+        data: { labels: names, datasets: [{ label: "Revenue (₹)", data: revenues, backgroundColor: colors }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: "₹" } } } }
+    });
+}
+
+function renderPriceCompare() {
+    const names = [], basePrices = [], currentPrices = [];
+    for (const [id, v] of Object.entries(analyticsData)) {
+        names.push(v.name);
+        basePrices.push(v.base_price);
+        currentPrices.push(v.current_price);
+    }
+    if (priceCompareChart) priceCompareChart.destroy();
+    priceCompareChart = new Chart(document.getElementById("priceCompareChart"), {
+        type: "bar",
+        data: {
+            labels: names,
+            datasets: [
+                { label: "Base", data: basePrices, backgroundColor: "rgba(200,200,200,.5)" },
+                { label: "RL Price", data: currentPrices, backgroundColor: "rgba(12,131,31,.55)" },
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } }, scales: { y: { title: { display: true, text: "₹" } } } }
+    });
+}
+
+async function loadTrainingHistory() {
+    const res = await fetch("/api/training-history");
+    trainingData = await res.json();
+    updateTrainingChart();
+}
+
+function updateTrainingChart() {
+    const sel = document.getElementById("training-select");
+    const key = sel ? sel.value : Object.keys(trainingData)[0];
+    const d = trainingData[key];
+    const note = document.getElementById("training-note");
+    if (!d || !d.episode) {
+        if (note) note.textContent = "No training data yet. Use 'Train RL' on the shop page.";
+        return;
+    }
+    if (note) note.textContent = `${d.episode.length} episodes trained. Final ε = ${d.epsilon ? d.epsilon[d.epsilon.length-1] : "N/A"}`;
+    if (trainingChart) trainingChart.destroy();
+    trainingChart = new Chart(document.getElementById("trainingChart"), {
+        type: "line",
+        data: {
+            labels: d.episode,
+            datasets: [
+                { label: "Total Reward", data: d.total_reward, borderColor: "#0c831f", tension: .3, pointRadius: 0 },
+                { label: "Total Revenue", data: d.total_revenue, borderColor: "#f7941d", tension: .3, pointRadius: 0, yAxisID: "y1" },
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } },
+            scales: {
+                y: { position: "left", title: { display: true, text: "Reward" } },
+                y1: { position: "right", title: { display: true, text: "Revenue (₹)" }, grid: { drawOnChartArea: false } },
+            }
+        }
+    });
+}
+
+setInterval(loadAnalytics, 5000);
+</script>
+</body>
+</html>
