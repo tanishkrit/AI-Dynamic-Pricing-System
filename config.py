@@ -44,12 +44,12 @@ VEGETABLES = {
     "tomato": {
         "base_price": 40, "procurement_cost": 20, "shelf_life_days": 5, "base_demand": 50,
         "unit": "kg", "category": "vegetable", "season": "all_year", "season_label": "Year Round",
-        "image": f"{_IMG}1546470427-0d4db154ceb8{_Q}",
+        "image": "https://images.pexels.com/photos/1327838/pexels-photo-1327838.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     "potato": {
         "base_price": 30, "procurement_cost": 15, "shelf_life_days": 15, "base_demand": 70,
         "unit": "kg", "category": "vegetable", "season": "all_year", "season_label": "Year Round",
-        "image": f"{_IMG}1518977676601-b28d4e90fd4f{_Q}",
+        "image": "https://images.pexels.com/photos/2286776/pexels-photo-2286776.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&dpr=1",
     },
     "onion": {
         "base_price": 35, "procurement_cost": 18, "shelf_life_days": 20, "base_demand": 65,

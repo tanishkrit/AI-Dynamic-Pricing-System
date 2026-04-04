@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreshKart - Test Factors</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <style>
+        .test-wrap {
+            max-width: 1080px;
+            margin: 1.5rem auto;
+            padding: 0 2rem 2rem;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .factor-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+        .factor-card h3 {
+            font-size: .95rem;
+            margin-bottom: .65rem;
+        }
+        .factor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            margin-bottom: .5rem;
+        }
+        .factor-value {
+            font-size: .82rem;
+            color: var(--text-secondary);
+            background: #f6f7f8;
+            border-radius: 999px;
+            padding: .15rem .55rem;
+            min-width: 70px;
+            text-align: center;
+        }
+        .factor-input {
+            width: 100%;
+        }
+        .factor-input[type="range"] {
+            accent-color: var(--primary);
+        }
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: .55rem .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .action-btn.primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .action-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+        .action-btn.secondary {
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        .action-btn.secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .test-note {
+            margin-top: .8rem;
+            color: var(--text-muted);
+            font-size: .82rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <div class="brand-icon">F</div>
+        FreshKart
+    </div>
+    <div class="nav-links">
+        <a href="/">Shop</a>
+        <a href="/dashboard">Analytics</a>
+        <a href="/test" class="active">Test Factors</a>
+    </div>
+</nav>
+
+<div class="test-wrap">
+    <h2 class="section-title">Simulation Factor Test Page</h2>
+    <p class="section-subtitle">Set the factor values used by the pricing environment for controlled testing.</p>
+
+    <div class="test-grid">
+        <div class="factor-card">
+            <h3>Time of day</h3>
+            <div class="factor-row">
+                <label for="time_of_day">Time slot</label>
+                <span class="factor-value" id="time_of_day_value">Morning</span>
+            </div>
+            <select id="time_of_day" class="factor-input">
+                <option value="0">Morning</option>
+                <option value="1">Afternoon</option>
+                <option value="2">Evening</option>
+                <option value="3">Night</option>
+            </select>
+        </div>
+
+        <div class="factor-card">
+            <h3>Day type (weekday/weekend)</h3>
+            <div class="factor-row">
+                <label for="day_type">Day type</label>
+                <span class="factor-value" id="day_type_value">Weekday</span>
+            </div>
+            <select id="day_type" class="factor-input">
+                <option value="0">Weekday</option>
+                <option value="1">Weekend</option>
+            </select>
+        </div>
+
+        <div class="factor-card">
+            <h3>Historical demand (normalized)</h3>
+            <div class="factor-row">
+                <label for="historical_demand">Demand factor</label>
+                <span class="factor-value" id="historical_demand_value">0.00</span>
+            </div>
+            <input id="historical_demand" class="factor-input" type="range" min="0" max="3" step="0.01" value="0" />
+        </div>
+
+        <div class="factor-card">
+            <h3>Inventory level</h3>
+            <div class="factor-row">
+                <label for="inventory_level">Inventory factor</label>
+                <span class="factor-value" id="inventory_level_value">1.00</span>
+            </div>
+            <input id="inventory_level" class="factor-input" type="range" min="0" max="1" step="0.01" value="1" />
+        </div>
+
+        <div class="factor-card">
+            <h3>Freshness</h3>
+            <div class="factor-row">
+                <label for="freshness">Freshness factor</label>
+                <span class="factor-value" id="freshness_value">1.00</span>
+            </div>
+            <input id="freshness" class="factor-input" type="range" min="0" max="1" step="0.01" value="1" />
+        </div>
+
+        <div class="factor-card">
+            <h3>Procurement cost (normalized)</h3>
+            <div class="factor-row">
+                <label for="procurement_cost">Cost factor</label>
+                <span class="factor-value" id="procurement_cost_value">0.20</span>
+            </div>
+            <input id="procurement_cost" class="factor-input" type="range" min="0.05" max="3" step="0.01" value="0.20" />
+        </div>
+
+        <div class="factor-card">
+            <h3>Supplier availability</h3>
+            <div class="factor-row">
+                <label for="supplier_availability">Availability factor</label>
+                <span class="factor-value" id="supplier_availability_value">0.50</span>
+            </div>
+            <input id="supplier_availability" class="factor-input" type="range" min="0" max="1" step="0.01" value="0.50" />
+        </div>
+
+        <div class="factor-card">
+            <h3>Weather</h3>
+            <div class="factor-row">
+                <label for="weather">Weather condition</label>
+                <span class="factor-value" id="weather_value">Clear</span>
+            </div>
+            <select id="weather" class="factor-input">
+                <option value="0">Clear</option>
+                <option value="1">Rainy</option>
+                <option value="2">Hot</option>
+                <option value="3">Cold</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="action-btn primary" onclick="applyFactors()">Apply factors</button>
+        <button class="action-btn secondary" onclick="reloadFactors()">Reload</button>
+        <button class="action-btn secondary" onclick="resetFactors()">Reset to simulation defaults</button>
+        <span id="save-status" class="factor-value">Idle</span>
+    </div>
+
+    <p class="test-note">The values are applied to the running simulation state so you can evaluate pricing behavior under controlled market conditions.</p>
+</div>
+
+<script src="/static/js/test.js"></script>
+</body>
+</html>
